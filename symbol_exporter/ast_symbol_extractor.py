@@ -33,15 +33,16 @@ class SymbolFinder(ast.NodeVisitor):
         self.imported_symbols.extend(k.name for k in node.names)
         self.generic_visit(node)
 
-    def visit_ImportFrom(self, node: ast.ImportFrom) -> Any:
-        if node.module and node.level == 0:
-            for k in node.names:
-                if k.name != "*":
-                    module_name = f"{node.module}.{k.name}"
-                    self.aliases[k.name] = module_name
-                    self.imported_symbols.append(module_name)
-                else:
-                    self.star_imports.add(node.module)
+    def visit_ImportFrom(self, node: ast.ImportFrom) ->Any:
+        """TODO: Implement this function"""
+        # Handle star imports
+        if len(node.names) == 1 and node.names[0].name == '*':
+            if node.module:
+                self.star_imports.add(node.module)
+        else:
+            # Handle regular imports
+            self.imported_symbols.extend(alias.name for alias in node.names)
+    
         self.generic_visit(node)
 
     def visit_alias(self, node: ast.alias) -> Any:
