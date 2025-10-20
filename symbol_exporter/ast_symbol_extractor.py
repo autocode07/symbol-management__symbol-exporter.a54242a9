@@ -53,24 +53,6 @@ class SymbolFinder(ast.NodeVisitor):
         self.generic_visit(node)
         self.attr_stack.pop(-1)
 
-    def visit_Assign(self, node: ast.Assign) -> Any:
-        # TODO: handle multiple assignments
-        # TODO: handle inside class
-        # TODO: handle self?
-        if len(node.targets) == 1 and len(self.current_symbol_stack) == 1:
-            for target in node.targets:
-                if hasattr(target, "id"):
-                    self.current_symbol_stack.append(target.id)
-                    self.symbols[self._symbol_stack_to_symbol_name()] = {
-                        "type": "constant",
-                        "lineno": node.lineno,
-                        "symbols_in_volume": set(),
-                    }
-            self.generic_visit(node)
-            self.current_symbol_stack.pop(-1)
-        else:
-            self.generic_visit(node)
-
     def _symbol_stack_to_symbol_name(self):
         return ".".join(self.current_symbol_stack)
 
